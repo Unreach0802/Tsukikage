@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tsukikage - Gecenin Sessiz Sohbeti</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --accent: #7dd3fc;
+            --moon-glow: #fcd34d;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(29, 78, 216, 0.15) 0%, transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(124, 58, 237, 0.1) 0%, transparent 25%);
+        }
+        
+        .container {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            padding: 1.5rem;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--moon-glow);
+        }
+        
+        .logo-icon {
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+        
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .nav-item.active {
+            color: var(--accent);
+        }
+        
+        .nav-icon {
+            margin-right: 0.75rem;
+            font-size: 1.5rem;
+        }
+        
+        /* Main content */
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header {
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(10px);
+            background-color: rgba(15, 23, 42, 0.8);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10;
+        }
+        
+        .page-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        
+        /* Gölge oluşturma kutusu */
+        .shadow-box {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .shadow-input {
+            background-color: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            width: 100%;
+            resize: none;
+            outline: none;
+            min-height: 100px;
+            padding: 0.5rem 0;
+        }
+        
+        .shadow-input::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        .shadow-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+        }
+        
+        .action-button {
+            background: transparent;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 1.25rem;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        
+        .action-button:hover {
+            opacity: 1;
+        }
+        
+        .shadow-button {
+            background-color: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 9999px;
+            padding: 0.5rem 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .shadow-button:hover {
+            background-color: #bae6fd;
+        }
+        
+        .shadow-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Gölge akışı */
+        .shadows-feed {
+            padding: 0;
+        }
+        
+        .shadow-card {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background-color 0.2s;
+        }
+        
+        .shadow-card:hover {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+        
+        .shadow-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+            background: linear-gradient(45deg, #7dd3fc, #c084fc);
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 600;
+        }
+        
+        .user-handle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        .shadow-time {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-left: auto;
+        }
+        
+        .shadow-content {
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        
+        .shadow-actions-footer {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 0.5rem;
+        }
+        
+        .shadow-action {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+        
+        .shadow-action:hover {
+            color: var(--accent);
+            background-color: rgba(125, 211, 252, 0.1);
+        }
+        
+        /* Sağ sidebar */
+        .right-sidebar {
+            width: 320px;
+            padding: 1.5rem;
+        }
+        
+        .search-box {
+            background-color: var(--bg-secondary);
+            border-radius: 9999px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            width: 100%;
+            outline: none;
+            margin-left: 0.5rem;
+        }
+        
+        .trends-container, .suggested-users {
+            background-color: var(--bg-secondary);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .trend-item, .user-item {
+            padding: 0.75rem 0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-radius: 0.5rem;
+        }
+        
+        .trend-item:hover, .user-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .trend-category {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        .trend-name {
+            font-weight: 600;
+            margin: 0.25rem 0;
+        }
+        
+        .trend-count {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Ay animasyonu */
+        .moon {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--moon-glow);
+            box-shadow: 0 0 20px var(--moon-glow), 0 0 40px rgba(252, 211, 77, 0.5);
+            cursor: pointer;
+            z-index: 20;
+            animation: pulse 4s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 20px var(--moon-glow), 0 0 40px rgba(252, 211, 77, 0.5);
+            }
+            100% {
+                box-shadow: 0 0 30px var(--moon-glow), 0 0 60px rgba(252, 211, 77, 0.7);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .right-sidebar {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+                align-items: center;
+            }
+            
+            .nav-text {
+                display: none;
+            }
+            
+            .nav-icon {
+                margin-right: 0;
+                font-size: 1.75rem;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .logo-text {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sol Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">🌙</span>
+                <span class="logo-text">Tsukikage</span>
+            </div>
+            
+            <a href="#" class="nav-item active">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-text">Ana Sayfa</span>
+            </a>
+            
+            <a href="#" class="nav-item">
+                <span class="nav-icon">🔍</span>
+                <span class="nav-text">Keşfet</span>
+            </a>
+            
+            <a href="#" class="nav-item">
+                <span class="nav-icon">🔔</span>
+                <span class="nav-text">Bildirimler</span>
+            </a>
+            
+            <a href="#" class="nav-item">
+                <span class="nav-icon">✉️</span>
+                <span class="nav-text">Mesajlar</span>
+            </a>
+            
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📘</span>
+                <span class="nav-text">Yansımalar</span>
+            </a>
+            
+            <a href="#" class="nav-item">
+                <span class="nav-icon">👤</span>
+                <span class="nav-text">Profil</span>
+            </a>
+            
+            <a href="#" class="nav-item" style="margin-top: auto;">
+                <span class="nav-icon">⭐</span>
+                <span class="nav-text">Ay Işığı Modu</span>
+            </a>
+        </div>
+        
+        <!-- Ana İçerik -->
+        <div class="main-content">
+            <div class="header">
+                <h1 class="page-title">Ana Sayfa</h1>
+            </div>
+            
+            <div class="shadow-box">
+                <textarea class="shadow-input" placeholder="Bir gölge bırak..."></textarea>
+                <div class="shadow-actions">
+                    <div class="action-buttons">
+                        <button class="action-button">🖼️</button>
+                        <button class="action-button">🎭</button>
+                        <button class="action-button">📍</button>
+                    </div>
+                    <button class="shadow-button" disabled>Gölgele</button>
+                </div>
+            </div>
+            
+            <div class="shadows-feed">
+                <!-- Gönderi 1 -->
+                <div class="shadow-card">
+                    <div class="shadow-header">
+                        <div class="user-avatar"></div>
+                        <div class="user-info">
+                            <span class="user-name">Ayşe Yılmaz</span>
+                            <span class="user-handle">@ayseinayışığı</span>
+                        </div>
+                        <span class="shadow-time">2s ago</span>
+                    </div>
+                    <p class="shadow-content">Dolunay bu gece tüm ihtişamıyla parlıyor. 🌕 İnsan içimize dönüp kendimizle yüzleşmemiz için mükemmel bir zaman.</p>
+                    <div class="shadow-actions-footer">
+                        <button class="shadow-action">🔄<span>12</span></button>
+                        <button class="shadow-action">❤️<span>45</span></button>
+                        <button class="shadow-action">🌙<span>5</span></button>
+                    </div>
+                </div>
+                
+                <!-- Gönderi 2 -->
+                <div class="shadow-card">
+                    <div class="shadow-header">
+                        <div class="user-avatar"></div>
+                        <div class="user-info">
+                            <span class="user-name">Mehmet Kaya</span>
+                            <span class="user-handle">@geceyolcusu</span>
+                        </div>
+                        <span class="shadow-time">15dk ago</span>
+                    </div>
+                    <p class="shadow-content">Gece yürüyüşleri zihnimizi berraklaştırır. Yalnızca ay ışığı ve sessizlik eşliğinde düşüncelerimizle baş başa kalmak... 🚶‍♂️🌙</p>
+                    <div class="shadow-actions-footer">
+                        <button class="shadow-action">🔄<span>7</span></button>
+                        <button class="shadow-action">❤️<span>32</span></button>
+                        <button class="shadow-action">🌙<span>9</span></button>
+                    </div>
+                </div>
+                
+                <!-- Gönderi 3 -->
+                <div class="shadow-card">
+                    <div class="shadow-header">
+                        <div class="user-avatar"></div>
+                        <div class="user-info">
+                            <span class="user-name">Zeynep Demir</span>
+                            <span class="user-handle">@yildizgozlemci</span>
+                        </div>
+                        <span class="shadow-time">1s ago</span>
+                    </div>
+                    <p class="shadow-content">Bugünkü gün batımı muhteşemdi. Şimdi yıldızlar yavaş yavaş beliriyor. 🪐 Teleskopumu hazırlıyorum, bu gece Jüpiter'i izleyeceğiz!</p>
+                    <div class="shadow-actions-footer">
+                        <button class="shadow-action">🔄<span>21</span></button>
+                        <button class="shadow-action">❤️<pan>67</span></button>
+                        <button class="shadow-action">🌙<span>14</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sağ Sidebar -->
+        <div class="right-sidebar">
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" class="search-input" placeholder="Tsukikage'de ara...">
+            </div>
+            
+            <div class="trends-container">
+                <h2 class="section-title">Gündemdekiler</h2>
+                
+                <div class="trend-item">
+                    <div class="trend-category">Türkiye · Gündemde</div>
+                    <div class="trend-name">#DolunayYoga</div>
+                    <div class="trend-count">4.522 Gölge</div>
+                </div>
+                
+                <div class="trend-item">
+                    <div class="trend-category">Dünya · Gündemde</div>
+                    <div class="trend-name">Ay Işığı Festivalleri</div>
+                    <div class="trend-count">12.8B Gölge</div>
+                </div>
+                
+                <div class="trend-item">
+                    <div class="trend-category">Psikoloji · Gündemde</div>
+                    <div class="trend-name">Ayın Evreleri ve Ruh Hali</div>
+                    <div class="trend-count">8.921 Gölge</div>
+                </div>
+            </div>
+            
+            <div class="suggested-users">
+                <h2 class="section-title">Takip Etmeyi Düşün</h2>
+                
+                <div class="user-item">
+                    <div style="display: flex; align-items: center;">
+                        <div class="user-avatar"></div>
+                        <div>
+                            <div class="user-name">Ahmet Yıldız</div>
+                            <div class="user-handle">@ayfelsefesi</div>
+                        </div>
+                    </div>
+                    <button class="shadow-button" style="margin-left: auto; padding: 0.4rem 0.8rem;">Takip Et</button>
+                </div>
+                
+                <div class="user-item">
+                    <div style="display: flex; align-items: center;">
+                        <div class="user-avatar"></div>
+                        <div>
+                            <div class="user-name">Selin Öztürk</div>
+                            <div class="user-handle">@gecesairesi</div>
+                        </div>
+                    </div>
+                    <button class="shadow-button" style="margin-left: auto; padding: 0.4rem 0.8rem;">Takip Et</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Floating Moon -->
+    <div class="moon"></div>
+
+    <script>
+        // Basit bir interaktiflik ekleyelim
+        document.addEventListener('DOMContentLoaded', function() {
+            const shadowInput = document.querySelector('.shadow-input');
+            const shadowButton = document.querySelector('.shadow-button');
+            
+            // Gölge oluşturma butonunu etkinleştir
+            shadowInput.addEventListener('input', function() {
+                if (shadowInput.value.trim().length > 0) {
+                    shadowButton.disabled = false;
+                } else {
+                    shadowButton.disabled = true;
+                }
+            });
+            
+            // Ay butonuna tıklanınca tema değiştirme
+            const moon = document.querySelector('.moon');
+            moon.addEventListener('click', function() {
+                document.body.classList.toggle('light-theme');
+                
+                if (document.body.classList.contains('light-theme')) {
+                    document.documentElement.style.setProperty('--bg-primary', '#f8fafc');
+                    document.documentElement.style.setProperty('--bg-secondary', '#e2e8f0');
+                    document.documentElement.style.setProperty('--text-primary', '#0f172a');
+                    document.documentElement.style.setProperty('--text-secondary', '#475569');
+                    document.documentElement.style.setProperty('--accent', '#0369a1');
+                    moon.style.background = '#f59e0b';
+                    moon.style.boxShadow = '0 0 20px #f59e0b, 0 0 40px rgba(245, 158, 11, 0.5)';
+                } else {
+                    document.documentElement.style.setProperty('--bg-primary', '#0f172a');
+                    document.documentElement.style.setProperty('--bg-secondary', '#1e293b');
+                    document.documentElement.style.setProperty('--text-primary', '#e2e8f0');
+                    document.documentElement.style.setProperty('--text-secondary', '#94a3b8');
+                    document.documentElement.style.setProperty('--accent', '#7dd3fc');
+                    moon.style.background = '#fcd34d';
+                    moon.style.boxShadow = '0 0 20px #fcd34d, 0 0 40px rgba(252, 211, 77, 0.5)';
+                }
+            });
+            
+            // Beğeni butonları
+            const likeButtons = document.querySelectorAll('.shadow-action:nth-child(2)');
+            likeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const span = this.querySelector('span');
+                    const isActive = this.classList.contains('active');
+                    
+                    if (isActive) {
+                        this.classList.remove('active');
+                        this.innerHTML = '❤️<span>' + (parseInt(span.textContent) - 1) + '</span>';
+                    } else {
+                        this.classList.add('active');
+                        this.innerHTML = '💖<span>' + (parseInt(span.textContent) + 1) + '</span>';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
